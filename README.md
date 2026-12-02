@@ -1,6 +1,7 @@
 # Enzo Leonardo Ferreira Gonçalves / Maria Luiza Espigiorin de Oliveira
 
 import sqlite3
+conn = sqlite3.connect('loja.db')
 
 class Cliente:
     def __init__(self, id, nome, email):
@@ -50,8 +51,7 @@ class Venda:
                        (self.id_produto, self.id_cliente, self.quantidade, self.id_venda))
         if confirmar:
             conn.commit()
-        
-        
+          
 def carregar_clientes(cursor):
     cursor.execute("SELECT * FROM clientes")
     clientes = []
@@ -75,9 +75,18 @@ def carregar_vendas(cursor):
         venda = Venda(row[0], row[1], row[2], row[3])
         vendas.append(venda)
     return vendas
+
+def registrar_venda(cursor, id_produto, id_cliente, quantidade):
+    cursor.execute("INSERT INTO vendas (id_produto, id_cliente, quantidade) VALUES (?, ?, ?)",
+                   (id_produto, id_cliente, quantidade))
+    conn.commit()
+    
+    cursor.execute("UPDATE produtos SET quantidade = quantidade - ? WHERE id = ?",
+                   (quantidade, id_produto))
+    conn.commit()
+    
  
 def main():
-    conn = sqlite3.connect('loja.db')
     cursor = conn.cursor()
     clientes = carregar_clientes(cursor)
     produtos = carregar_produtos(cursor)
@@ -94,28 +103,22 @@ def main():
         
         try:
             if opcao == '1':
-                if not produtos:
-                    print("Nenhum produto cadastrado.")
-                else:
-                    print("\nProdutos cadastrados:")
-                    for produto in produtos:
-                        print(produto)
+                print("\nProdutos cadastrados:")
+                print("ID | Descrição | Preço | Quantidade")
+                for produto in produtos:
+                    print(produto)
             
             elif opcao == '2':
-                if not clientes:
-                    print("Nenhum cliente cadastrado.")
-                else:
-                    print("\nClientes cadastrados:")
-                    for cliente in clientes:
-                        print(cliente)
+                print("\nClientes cadastrados:")
+                print("ID | Nome | Email")
+                for cliente in clientes:
+                    print(cliente)
                         
             elif opcao == '3':
-                if not vendas:
-                    print("Nenhuma venda registrada.")
-                else:
-                    print("\nVendas registradas:")
-                    for venda in vendas:
-                        print(venda)
+                print("\nVendas registradas:")
+                print("ID | ID do Produto | ID do Cliente | Quantidade")
+                for venda in vendas:
+                    print(venda)
                         
             elif opcao == '4':
                 id_produto = int(input("Digite o ID do produto: "))
@@ -132,15 +135,15 @@ def main():
                     print("Cliente não encontrado.")
                     continue
                 
-                cursor.execute("INSERT INTO vendas (id_produto, id_cliente, quantidade) VALUES (?, ?, ?)",
-                               (id_produto, id_cliente, quantidade))
-                conn.commit()
+                if quantidade > produto_encontrado.quantidade:
+                    print("Quantidade insuficiente em estoque.")
+                    continue
                 
-                cursor.execute("UPDATE produtos SET quantidade = quantidade - ? WHERE id = ?",
-                               (quantidade, id_produto))
-                conn.commit()
+                registrar_venda(cursor, id_produto, id_cliente, quantidade)
+                vendas = carregar_vendas(cursor)
+                produtos = carregar_produtos(cursor)
+                print("Venda registrada com sucesso!")  
                 
-                print("Venda registrada com sucesso!")
                 
             elif opcao == '0':
                 print("Saindo do programa...")
