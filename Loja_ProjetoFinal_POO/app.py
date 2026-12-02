@@ -1,0 +1,15 @@
+# Enzo Leonardo Ferreira Gonçalves / Maria Luiza Espigiorin de Oliveira
+
+import sqlite3
+conn = sqlite3.connect('loja.db')
+cursor = conn.cursor()
+
+class Cliente:
+    def __init__(self, id, nome, email):
+        self.id = id
+        self.nome = nome
+        self.email = email
+        
+    def __str__(self):
+        return f"ID: {self.id}, Nome: {self.nome}, Email: {self.email}"
+
