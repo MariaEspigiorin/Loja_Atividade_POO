@@ -1,6 +1,8 @@
 # Enzo Leonardo Ferreira Gonçalves / Maria Luiza Espigiorin de Oliveira
 
 import sqlite3
+conn = sqlite3.connect('loja.db')
+cursor = conn.cursor()
 
 class Cliente:
     def __init__(self, id, nome, email):
@@ -10,6 +12,12 @@ class Cliente:
         
     def __str__(self):
         return f"ID: {self.id} | Nome: {self.nome}, | Email: {self.email}"
+    
+    def salvar(self, confirmar=True):
+        cursor.execute('UPDATE clientes SET nome = ?, email = ? WHERE id = ?',
+                       (self.nome, self.email, self.id))
+        if confirmar:
+            conn.commit()
     
 class Produtos:
     def __init__(self, id, descricao, preco, quantidade):
@@ -21,6 +29,12 @@ class Produtos:
     def __str__(self):
         return (f'ID: {self.id} | Descrição: {self.descricao} | '
                 f'Preço: R$ {self.preco:.2f} | Quantidade: {self.quantidade}')  
+    
+    def salvar(self, confirmar=True):
+        cursor.execute('UPDATE produtos SET descricao = ?, preco = ?, quantidade = ? WHERE id = ?',
+                       (self.descricao, self.preco, self.quantidade, self.id))
+        if confirmar:
+            conn.commit()
         
 class Venda:
     def __init__(self, id_venda, id_produto, id_cliente, quantidade):
@@ -32,6 +46,12 @@ class Venda:
     def __str__(self):
         return (f'ID da venda: {self.id_venda} | Produto: {self.id_produto} | '
                 f'Cliente: {self.id_cliente} | Quantidade: {self.quantidade}')
+    
+    def salvar(self, confirmar=True):
+        cursor.execute('UPDATE vendas SET id_produto = ?, id_cliente = ?, quantidade = ? WHERE id_venda = ?',
+                       (self.id_produto, self.id_cliente, self.quantidade, self.id_venda))
+        if confirmar:
+            conn.commit()
         
         
 def carregar_clientes(cursor):
@@ -57,19 +77,8 @@ def carregar_vendas(cursor):
         venda = Venda(row[0], row[1], row[2], row[3])
         vendas.append(venda)
     return vendas
-
-
-
-
-
-
-    
-    
-    
     
 def main():
-    conn = sqlite3.connect('loja.db')
-    cursor = conn.cursor()
     clientes = carregar_clientes(cursor)
     produtos = carregar_produtos(cursor)
     vendas = carregar_vendas(cursor)
