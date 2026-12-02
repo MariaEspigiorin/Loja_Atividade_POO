@@ -1,8 +1,6 @@
 # Enzo Leonardo Ferreira Gonçalves / Maria Luiza Espigiorin de Oliveira
 
 import sqlite3
-conn = sqlite3.connect('loja.db')
-cursor = conn.cursor()
 
 class Cliente:
     def __init__(self, id, nome, email):
@@ -22,7 +20,7 @@ class Produtos:
     
     def __str__(self):
         return (f'ID: {self.id} | Descrição: {self.descricao} | '
-                f'Preço: R$ {self.preco:.2f} | Quantidade: {self.quantidade}')
+                f'Preço: R$ {self.preco:.2f} | Quantidade: {self.quantidade}')  
         
 class Venda:
     def __init__(self, id_venda, id_produto, id_cliente, quantidade):
@@ -34,3 +32,58 @@ class Venda:
     def __str__(self):
         return (f'ID da venda: {self.id_venda} | Produto: {self.id_produto} | '
                 f'Cliente: {self.id_cliente} | Quantidade: {self.quantidade}')
+        
+        
+def carregar_clientes(cursor):
+    cursor.execute("SELECT * FROM clientes")
+    clientes = []
+    for row in cursor.fetchall():
+        cliente = Cliente(row[0], row[1], row[2])
+        clientes.append(cliente)
+    return clientes
+
+def carregar_produtos(cursor):
+    cursor.execute("SELECT * FROM produtos")
+    produtos = []
+    for row in cursor.fetchall():
+        produto = Produtos(row[0], row[1], row[2], row[3])
+        produtos.append(produto)
+    return produtos
+
+def carregar_vendas(cursor):
+    cursor.execute("SELECT * FROM vendas")
+    vendas = []
+    for row in cursor.fetchall():
+        venda = Venda(row[0], row[1], row[2], row[3])
+        vendas.append(venda)
+    return vendas
+
+
+
+
+
+
+    
+    
+    
+    
+def main():
+    conn = sqlite3.connect('loja.db')
+    cursor = conn.cursor()
+    clientes = carregar_clientes(cursor)
+    produtos = carregar_produtos(cursor)
+    vendas = carregar_vendas(cursor)
+    print("Clientes carregados:")
+    for cliente in clientes:
+        print(cliente)
+    
+    print("\nProdutos carregados:")
+    for produto in produtos:
+        print(produto)
+        
+    print("\nVendas carregadas:")
+    for venda in vendas:
+        print(venda)
+        
+if __name__ == '__main__':
+    main()
